@@ -30,6 +30,10 @@ final class GlassPanel: NSPanel { override var canBecomeKey: Bool { true } }
         server.onUpdate = { [weak self] in self?.update() }; update(); server.restart()
         if CommandLine.arguments.contains("--open") || server.host.isEmpty { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.show() } }
     }
+    /// 菜单栏太挤时（尤其有刘海的 Mac），系统会把图标藏起来
+    var hidden: Bool { guard let w = item.button?.window else { return true }; return !w.occlusionState.contains(.visible) }
+    /// 再次双击应用：直接弹出面板，图标被藏也能用
+    func applicationShouldHandleReopen(_ a: NSApplication, hasVisibleWindows f: Bool) -> Bool { if !panel.isVisible { show() }; return false }
     /// 窗口跟着内容变高变矮，上边不动
     func fit(_ z: CGSize) { let f = panel.frame; if abs(f.height - z.height) > 0.5 { panel.setFrame(.init(x: f.minX, y: f.maxY - z.height, width: 340, height: z.height), display: true); panel.invalidateShadow(); anchor() } }
     @objc func woke() { server.restart() }
@@ -52,6 +56,7 @@ final class GlassPanel: NSPanel { override var canBecomeKey: Bool { true } }
     /// 贴着图标正下方；内容变高变矮时上边不动
     @objc func anchor() {
         guard let w = item.button?.window, let sc = w.screen ?? NSScreen.main else { return }
+        if hidden { let v = sc.visibleFrame, f = panel.frame, o = NSPoint(x: v.maxX - f.width - 12, y: v.maxY - 8 - f.height); if abs(f.minX - o.x) + abs(f.minY - o.y) > 0.5 { panel.setFrameOrigin(o) }; return }   // 图标看不见就靠右上角
         let r = w.frame, f = panel.frame, x = min(max(r.midX - f.width / 2, sc.visibleFrame.minX + 8), sc.visibleFrame.maxX - f.width - 8)
         let o = NSPoint(x: x, y: r.minY - 6 - f.height); if abs(f.minX - o.x) + abs(f.minY - o.y) > 0.5 { panel.setFrameOrigin(o) }
     }
