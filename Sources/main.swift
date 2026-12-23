@@ -17,7 +17,7 @@ final class GlassPanel: NSPanel { override var canBecomeKey: Bool { true } }
 
         let host = NSHostingView(rootView: Panel(server: server) { [weak self] in self?.hide() } resized: { [weak self] z in DispatchQueue.main.async { self?.fit(z) } }); host.sizingOptions = [.intrinsicContentSize]
         panel = GlassPanel(contentRect: .init(x: 0, y: 0, width: 340, height: 600), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
-        panel.isOpaque = false; panel.backgroundColor = .clear; panel.level = .popUpMenu; panel.hasShadow = true; panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]; panel.isReleasedWhenClosed = false
+        panel.isOpaque = false; panel.backgroundColor = .clear; panel.level = .popUpMenu; panel.hasShadow = true; panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]; panel.isReleasedWhenClosed = false; panel.hidesOnDeactivate = false
         let v = NSVisualEffectView(); v.material = .hudWindow; v.state = .active; v.blendingMode = .behindWindow
         let mask = NSImage(size: .init(width: 45, height: 45), flipped: false) { NSBezierPath(roundedRect: $0, xRadius: 22, yRadius: 22).fill(); return true }
         mask.capInsets = .init(top: 22, left: 22, bottom: 22, right: 22); mask.resizingMode = .stretch; v.maskImage = mask
