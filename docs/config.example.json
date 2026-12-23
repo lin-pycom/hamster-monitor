@@ -1,0 +1,10 @@
+{
+  "names": [
+    { "prefix": "nginx", "name": "网站" },
+    { "prefix": "postgres", "name": "数据库" }
+  ],
+  "units": [
+    { "prefix": "my-backup", "name": "备份" }
+  ],
+  "paused": ["备份"]
+}
